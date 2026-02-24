@@ -1,0 +1,114 @@
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(90deg, rgb(77, 192, 154) 0 30%, rgb(238, 226, 192) 30% 100%);
+    min-height: 100vh;
+}
+
+.blog-shell {
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+.blog-header {
+    background-color: rgba(231, 229, 229, 0.65);
+}
+
+.blog-title {
+    color: rgb(216, 150, 7);
+    font-family: "Sacramento", cursive;
+    font-size: 3rem;
+    line-height: 1;
+}
+
+.blog-nav .nav-link {
+    color: rgb(83, 78, 58);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-radius: 999px;
+    padding: 0.4rem 0.7rem;
+}
+
+.blog-nav .nav-link:hover {
+    color: rgb(60, 190, 160);
+    background-color: rgba(77, 192, 154, 0.16);
+}
+
+.recipe-photo {
+    border: 0.85rem solid #ffffff;
+}
+
+.comments-heading {
+    color: rgb(60, 190, 160);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 1.4rem;
+}
+
+.post {
+    border-left: 4px solid rgba(83, 78, 58, 0.55);
+}
+
+.author-photo {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    cursor: pointer;
+    border: 3px solid rgb(77, 192, 154);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.author-photo:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(0, 0, 0, 0.22);
+}
+
+.reply {
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+}
+
+.author-overlay {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-color: rgba(0, 0, 0, 0.42);
+    padding: 80px 15px 15px;
+    z-index: 1080;
+}
+
+.author-card {
+    width: 100%;
+    max-width: 480px;
+    border-radius: 0.75rem;
+}
+
+.close-author-card {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+}
+
+.foodie-level {
+    color: rgb(216, 150, 7);
+    font-weight: 700;
+}
+
+footer {
+    font-size: 0.85em;
+}
+
+@media (max-width: 575.98px) {
+    .blog-title {
+        font-size: 2.3rem;
+    }
+
+    .blog-nav {
+        justify-content: center;
+    }
+}
