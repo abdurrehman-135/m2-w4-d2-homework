@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Food Blog</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.12/dist/vue.js"></script>
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family:Arial, Helvetica, sans-serif;
+        }
+        #leftside {
+            float:left;
+            width: 30%;
+            min-height: 1200px;
+            background-color:rgb(77, 192, 154);
+        }
+        #rightside {
+            float:left;
+            width: 70%;
+            min-height: 1200px;
+            background-color:rgb(238, 226, 192);
+            position:relative;
+        }
+        #container {
+            background-color:rgba(255, 255, 255, 0.85);
+            position: absolute;
+            top: 15%;
+            left: 15%;
+            min-width: 1100px;
+            min-height: 1200px;
+            border-radius: 0.7em;
+        }
+        header {
+            height: 50px;
+            background-color:rgba(231, 229, 229, 0.5);
+            font-size: 2.75em;
+            padding:0.5em;
+            color:rgb(216, 150, 7);
+        }
+        header span {
+            font-family: 'Sacramento', cursive;
+        }
+        main {
+            position: relative;
+        }
+        main h2 {
+            position: absolute;
+            left: 20%;
+            top: 30px;
+            margin: 25px 0 200px 50px;
+            color:rgb(60, 190, 160);
+            text-transform: uppercase;
+        }
+        main #photos img {
+            margin: 0.75em;
+            border: 0.85em solid rgb(255, 255, 255);
+        }
+        section#blogposts {
+            position: absolute;
+            left: 20%;
+            top: 70px;
+            padding: 50px;
+        }
+        main .post {
+            margin: 25px;
+            padding: 25px;
+            border: 2px solid rgba(83, 78, 58, 0.6);
+            border-radius: 0.5em;
+        }
+        main .post-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        main .post-meta {
+            flex: 1;
+        }
+        main .post p {
+            margin-top: 12px;
+        }
+        main .author-photo {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+            transition: transform 0.2s ease;
+        }
+        main .author-photo:hover {
+            transform: translateY(-2px);
+        }
+        main .reply {
+            color: rgb(216, 150, 7);
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .author-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 120px;
+            z-index: 999;
+        }
+        .author-card {
+            width: calc(100% - 40px);
+            max-width: 260px;
+            height: 200px;
+            background-color: black;
+            border-radius: 12px;
+            box-shadow: 0 18px 35px rgba(0, 0, 0, 0.25);
+            padding: 1.5em;
+            position: relative;
+        }
+        .author-card h3 {
+            margin: 0 0 15px 0;
+            color: white;
+            text-transform: uppercase;
+        }
+        .author-card .foodie-level {
+            margin: 0 0 12px 0;
+            font-weight: bold;
+            color: white;
+        }
+        .close-author-card {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            border: none;
+            border-radius: 0.3em;
+            padding: 0.35em 0.7em;
+            background-color: #fff;
+            color: black;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-author-card:hover {
+            background-color: #f0f0f0;
+        }
+         .close-author-cardtop {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            border: none;
+            border-radius: 0.3em;
+            padding: 0.35em 0.7em;
+            background-color: black;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .Bio {
+            color: white;
+        }
+        footer {
+            position: absolute;
+            bottom: 0;
+            height: 50px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.85em;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <aside id="leftside"></aside>
+        <aside id="rightside"></aside>
+        <div id="container">
+            <blog-header :title="page.title"></blog-header>
+
+            <main>
+                <food-photo :photo="page.photo"></food-photo>
+                <comments-heading :text="page.commentsTitle"></comments-heading>
+
+                <section id="blogposts">
+                    <blog-post
+                        v-for="(post, index) in page.posts"
+                        :key="index"
+                        :post="post"
+                        :profile-photo="page.profilePhoto"
+                        @show-author-info="toggleAuthorCard"
+                    ></blog-post>
+                </section>
+
+                <div
+                    v-if="selectedAuthor"
+                    class="author-overlay"
+                    @click.self="toggleAuthorCard()"
+                >
+                    <div class="author-card">
+                        <!-- Close x Button -->
+                         <button
+                            class="close-author-cardtop"
+                            type="button"
+                            @click="toggleAuthorCard()"
+                        >
+                            X
+                        </button>
+                        
+                        <h3>{{ selectedAuthor.author }}</h3>
+                        <p class="foodie-level">
+                            Foodie Level: {{ selectedAuthor.foodieLevel }}
+                        </p>
+                        <p class="Bio">{{ selectedAuthor.bio }}</p>
+                        <!-- Card Footer -->
+                         <div>
+                            <button
+                            class="close-author-card"
+                            type="button"
+                            @click="toggleAuthorCard()"
+                        >
+                            Close
+                        </button>
+                         </div>
+                    </div>
+                </div>
+            </main>
+
+            <footer>
+                &copy; Copyright FOOD BLOG
+            </footer>
+        </div>
+    </div>
+
+    <script type="text/x-template" id="blog-header-template">
+        <header><span>{{ title }}</span></header>
+    </script>
+
+    <script type="text/x-template" id="food-photo-template">
+        <aside id="photos">
+            <img :src="photo.src" :alt="photo.alt" :width="photo.width">
+        </aside>
+    </script>
+
+    <script type="text/x-template" id="comments-heading-template">
+        <h2>{{ text }}</h2>
+    </script>
+
+    <script type="text/x-template" id="blog-post-template">
+        <div class="post">
+            <div class="post-head">
+                <img
+                    class="author-photo"
+                    :src="profilePhoto.src"
+                    :alt="profilePhoto.alt"
+                    @click="$emit('show-author-info', post.author)"
+                >
+                <div class="post-meta">
+                    <span class="author">{{ post.author }}</span> &mdash;
+                    <span class="date">{{ post.date }}</span>
+                </div>
+                <span class="reply">{{ post.replyLabel }}</span>
+            </div>
+            <p>{{ post.body }}</p>
+        </div>
+    </script>
+
+    <script>
+        Vue.component('blog-header', {
+            props: ['title'],
+            template: '#blog-header-template'
+        });
+
+        Vue.component('food-photo', {
+            props: ['photo'],
+            template: '#food-photo-template'
+        });
+
+        Vue.component('comments-heading', {
+            props: ['text'],
+            template: '#comments-heading-template'
+        });
+
+        Vue.component('blog-post', {
+            props: ['post', 'profilePhoto'],
+            template: '#blog-post-template'
+        });
+
+        new Vue({
+            el: '#app',
+            data: {
+                selectedAuthor: null,
+                page: {
+                    title: 'Food Blog',
+                    commentsTitle: 'Comments',
+                    photo: {
+                        src: 'images/chili.jpg',
+                        alt: 'White Chicken Chili',
+                        width: 180
+                    },
+                    profilePhoto: {
+                        src: 'images/profile.png',
+                        alt: 'Author profile placeholder'
+                    },
+                    posts: [
+                        {
+                            author: 'Brianna',
+                            date: 'February 18, 2021 @ 3:30 pm',
+                            replyLabel: 'REPLY',
+                            foodieLevel: 'Novice',
+                            bio: 'Food enthusiast. Love to cook and experiment. Into only organic, fat free, sugar free stuffs!',
+                            body: "Was amazing! My Walmart didn't have coriander in stock and didn't have ground cumin. I used serrano instead of jalapeno. It was just like my favorite tortilla soup from BJs. I am sending this recipe to my family. I want everyone to try it!"
+                        },
+                        {
+                            author: 'LINH',
+                            date: 'February 15, 2021 @ 9:46 am',
+                            replyLabel: 'REPLY',
+                            foodieLevel: 'Newcomer',
+                            bio: 'Love food! Grew up with meat and potatoes. Recently venture outside my comfort zone. Loving everything I have been eating so far. Thai is my favorite at this time.',
+                            body: "I just made this soup today and it's so tasty! Didn't have corn at home but still turned out very good. It's a winner! I made beef chili for my parents; but since my dad has gout he can't eat beef; this white chicken chili is perfect for him. Thank you Lisa!"
+                        },
+                        {
+                            author: 'CATHERINE LEONARDO',
+                            date: 'February 13, 2021 @ 12:58 pm',
+                            replyLabel: 'REPLY',
+                            foodieLevel: 'Mentor',
+                            bio: 'I have to say I never was the adventurous type until 2 years ago. My boyfriend, who is of Japanese background, exposed me to other cultural food and I have never look back since!',
+                            body: "I LOVE this White Chicken Chili! You are right, it is a satiating meal-delicious with toasted bread. Refreshingly different taste than any chicken chili I've made in the past. I made it exactly as written and added some chopped zucchini, carrots, and celery. Instead of shredding the chicken, I chopped it into small pieces. It freezes very well. Will be an all-time favorite, for sure."
+                        },
+                        {
+                            author: 'KALI',
+                            date: 'February 13, 2021 @ 11:31 am',
+                            replyLabel: 'REPLY',
+                            foodieLevel: 'Novice',
+                            bio: "Food is my passion. So is cooking. I love to experiment and try new things. I have to admit I'm a food whore! Invite me over for dinner and I'll be there!",
+                            body: "This recipe is dynamite! My partner usually won't eat beans but he finished the whole pot (darn, was hoping to have some for leftovers haha). This is a crowd-pleaser that I am going to add to my regular recipe rotation. Thanks so much, Lisa!"
+                        }
+                    ]
+                }
+            },
+            methods: {
+                toggleAuthorCard: function(authorName) {
+                    if (!authorName) {
+                        this.selectedAuthor = null;
+                        return;
+                    }
+
+                    this.selectedAuthor = this.page.posts.find(function(post) {
+                        return post.author === authorName;
+                    }) || null;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
